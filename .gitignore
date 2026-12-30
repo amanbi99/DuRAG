@@ -1,0 +1,37 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Environments & Secrets
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Python Packaging & Build
+build/
+dist/
+*.egg-info/
+*.egg
+*.whl
+
+# Testing & Coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+
+# IDEs & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

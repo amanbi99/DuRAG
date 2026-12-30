@@ -1,0 +1,74 @@
+from datetime import datetime
+from pathlib import Path
+from typing import Annotated
+
+from ninja import Schema, UploadedFile
+from pydantic import AfterValidator
+from pydantic_core import PydanticCustomError
+
+MAX_UPLOAD_SIZE = 5 * 1024 * 1024  # 5 MB
+ALLOWED_EXTENSIONS = {".pdf", ".png", ".jpg", ".jpeg", ".txt", ".md"}
+
+
+def check_upload(file: UploadedFile) -> UploadedFile:
+    if file.size > MAX_UPLOAD_SIZE:
+        raise PydanticCustomError("file_too_large", "Files can be at most 5 MB")
+    if Path(file.name).suffix.lower() not in ALLOWED_EXTENSIONS:
+        raise PydanticCustomError(
+            "file_type", "Only PDF, PNG, JPEG and text files are allowed"
+        )
+    return file
+
+
+DocumentFile = Annotated[UploadedFile, AfterValidator(check_upload)]
+
+
+class DocumentIn(Schema):
+    title: str | None = None
+    filename: str | None = None
+
+
+class DocumentOut(Schema):
+    id: int
+    title: str
+    filename: str
+    status: str
+    page_count: int | None
+    created_at: datetime
+    processed_at: datetime | None
+    url: str
+
+    @staticmethod
+    def resolve_url(obj, context):
+        return context["request"].build_absolute_uri(obj.file.url)
+
+
+# class DocumentChunkIn(Schema):
+#     document_id: int
+#     text: str
+#     page_number: int
+#     chunk_index: int
+
+
+class DocumentChunkOut(Schema):
+    id: int
+    document_id: int
+    text: str
+    page_number: int
+    chunk_index: int
+    created_at: datetime
+
+
+# using modelschema
+# class DocumentOut(ModelSchema):
+#     class Meta:
+#         model = Document
+#         fields = [
+#             "id",
+#             "title",
+#             "filename",
+#             "status",
+#             "page_count",
+#             "created_at",
+#             "processed_at",
+#         ]
