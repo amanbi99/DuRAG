@@ -59,3 +59,45 @@ class DocumentChunk(models.Model):
 
     def __str__(self):
         return f"{self.document.filename} - Chunk {self.chunk_index}"
+
+
+class Extraction(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+
+    document = models.ForeignKey(
+        Document,
+        on_delete=models.CASCADE,
+        related_name="extractions",
+    )
+
+    data = models.JSONField()
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+    )
+
+    reviewer_notes = models.TextField(
+        blank=True,
+    )
+
+    reviewed_data = models.JSONField(
+        null=True,
+        blank=True,
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+    )
+
+    def __str__(self):
+        return f"Extraction {self.id}: {self.document.filename}"

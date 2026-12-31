@@ -1,6 +1,6 @@
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from ninja import Schema, UploadedFile
 from pydantic import AfterValidator
@@ -73,6 +73,7 @@ class DocumentChunkOut(Schema):
 #             "processed_at",
 #         ]
 
+
 class SearchIn(Schema):
     query: str
     top_k: int = 5
@@ -82,6 +83,7 @@ class SearchIn(Schema):
         "vector",
         "hybrid",
     ] = "hybrid"
+
 
 class SearchResultOut(Schema):
     chunk_id: int
@@ -98,6 +100,7 @@ class SearchOut(Schema):
     mode: str
     results: list[SearchResultOut]
 
+
 class AskIn(Schema):
     question: str
     top_k: int = 5
@@ -107,3 +110,29 @@ class AskOut(Schema):
     answer: str
     # reusing existing SearchResultOut instead of creating SourceOut cause they're identical
     sources: list[SearchResultOut]
+
+
+class ExtractionOut(Schema):
+    id: int
+    document_id: int
+    status: str
+
+    data: dict[str, Any]
+
+    reviewed_data: dict[str, Any] | None
+
+    reviewer_notes: str
+
+    created_at: datetime
+    reviewed_at: datetime | None
+
+
+class ReviewIn(Schema):
+    status: Literal["approved", "rejected"]
+    notes: str = ""
+    data: dict[str, Any] | None = None
+
+class ReviewDraftOut(Schema):
+    status: str
+    notes: str
+    data: dict[str, Any]
