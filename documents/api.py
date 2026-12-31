@@ -22,13 +22,13 @@ intelligence_router = Router(tags=["Intelligence"])
 
 
 @documents_router.post("/", response={201: DocumentOut})
-def create_document(request, payload: DocumentIn, file: File[DocumentFile]):
-    document = Document.objects.create(
+async def create_document(request, payload: DocumentIn, file: File[DocumentFile]):
+    document = await Document.objects.acreate(
         file=file,
         filename=payload.filename or file.filename,
         title=payload.title or None,
     )
-    process_document(document)
+    await process_document(document)
     return Status(201, document)
 
 
@@ -59,10 +59,10 @@ async def search(request, payload: SearchIn):
         )
 
     return {
-                "query": payload.query,
-                "mode": payload.mode,
-                "results": results,
-            }
+        "query": payload.query,
+        "mode": payload.mode,
+        "results": results,
+    }
 
 
 @documents_router.get("/{document_id}", response=DocumentOut)
@@ -75,13 +75,14 @@ def get_document_chunks(request, document_id: int):
     return get_list_or_404(DocumentChunk, document_id=document_id)
 
 
-@intelligence_router.post("/ask",response=AskOut)
+@intelligence_router.post("/ask", response=AskOut)
 async def ask(request, payload: AskIn):
 
     return await answer_question(
         question=payload.question,
         top_k=payload.top_k,
     )
+
 
 # TODO
 

@@ -81,10 +81,13 @@ async def vector_search(
 
 
 # avoids builtin RRF because it requires licence
+# might want to adjust weights to bias towards knn
 async def hybrid_search(
     query: str,
     top_k: int = 5,
     rank_constant: int = 60,
+    keyword_weight: float = 1.0,
+    vector_weight: float = 1.0,
 ) -> list[dict]:
 
     # Retrieve more candidates than the return.
@@ -117,8 +120,8 @@ async def hybrid_search(
                 "score": 0.0,
             }
 
-        # Reciprocal Rank Fusion (RRF)
-        fused[chunk_id]["score"] += 1 / (rank_constant + rank)
+        # Reciprocal Rank Fusion (RRF) with weight
+        fused[chunk_id]["score"] += keyword_weight / (rank_constant + rank)
 
     # Vector ranking
     for rank, result in enumerate(
@@ -133,7 +136,7 @@ async def hybrid_search(
                 "score": 0.0,
             }
 
-        fused[chunk_id]["score"] += 1 / (rank_constant + rank)
+        fused[chunk_id]["score"] += vector_weight / (rank_constant + rank)
 
     results = sorted(
         fused.values(),
