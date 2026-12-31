@@ -1,3 +1,9 @@
 Django
 django-ninja
 pymupdf
+ollama
+python-dotenv
+openai
+aiohttp
+elasticsearch
+uvicorn
